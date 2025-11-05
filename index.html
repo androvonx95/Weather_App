@@ -1,93 +1,139 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Weather App</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-
-
-<body>
-
-    <div id="currentInfo">
-        <h4> Current Weather : </h4>
-        <p>Time: <span id="currentTime"></span></p>
-        <p>Temperature: <span id="currentTemp"></span>°C</p>
-        <p>Wind Speed: <span id="currentWind"></span>Km/hr</p>
-        <p>Weather Code: <span id="currentCode"></span></p>
-    </div>
-
-    <div id="forecasts">
-        <h4>Forecasts:</h4>
-    </div>
-
-
-    <script type="module">
-    import { getWeather } from './weatherApi.js';
-
-    // Change coordinates if needed
-    // const latitude = 52.52;
-    // const longitude = 13.405;
-    // const forecastHours = 3;
-
-    function getCookie(name) {
-        const cookies = document.cookie.split('; ');
-        for (const cookie of cookies) {
-            const [key, val] = cookie.split('=');
-            if (key === name) return decodeURIComponent(val);
+    <title>Weather Location Setup</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --background-color: #f8f9fa;
+            --card-background: #ffffff;
+            --text-color: #333333;
+            --border-radius: 10px;
+            --box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
-        return null;
-    }
 
-    const inputStr = getCookie("input");
-    const inputObj = inputStr ? JSON.parse(inputStr) : null;
-    console.log(inputObj);
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    const flag = inputObj.found;
-    if( !flag ){
-        console.log( "Nigga the cookie isnt working!!!!!");
-        // return 0;
-    }
-    const latitude = inputObj.lattitude;
-    const longitude = inputObj.longitude;
-    const forecastHours = inputObj.forecastHrs;
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
 
-    getWeather(latitude, longitude, forecastHours).then(data => {
-        if (!data) return;
+        form {
+            background-color: var(--card-background);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            max-width: 400px;
+        }
 
-        document.getElementById('currentTime').textContent = data.current.time;
-        document.getElementById('currentTemp').textContent = data.current.temperature;
-        document.getElementById('currentWind').textContent = data.current.windSpeed;
-        document.getElementById('currentCode').textContent = data.current.weatherCode;
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
 
-        const forecastContainer = document.getElementById('forecasts');
-        data.forecast.forEach( forecast => {
-            const div = document.createElement('div');
-            div.innerHTML = `
-                <div class="forecast-item">
-                    <p>Time: <span>${forecast.time}</span></p>
-                    <p>Temp: <span>${forecast.temperature}°C</span></p>
-                    <p>Humidity: <span>${forecast.humidity}%</span></p>
-                    <p>Wind: <span>${forecast.windSpeed} km/h</span></p>
-                </div>
-            `
-            forecastContainer.appendChild(div);
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
 
-        });
+        input[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s ease;
+        }
 
-        document.cookie.split(';').forEach(cookie => {
-            const eqPos = cookie.indexOf('=');
-            const name = eqPos > -1 ? cookie.substr(0, eqPos).trim() : cookie.trim();
-            document.cookie = name + "=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-        });
+        input[type="submit"]:hover {
+            background-color: #0056b3;
+        }
 
-        
-    });
-    </script>
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+        }
+    </style>
+    <script src="resolveCoordinates.js"></script>
+    <script src="resolveCoordinates.js"></script>
+</head>
+<body>
+    <div class="form-container">
+        <form action="" id="myform">
+            <h2>Weather Location Setup</h2>
+            <div class="form-group">
+                <label for="Country">Country:</label>
+                <input id="Country" type="text" placeholder="Enter country name">
+            </div>
+
+            <div class="form-group">
+                <label for="Region">Region:</label>
+                <input id="Region" type="text" placeholder="Enter region/city name">
+            </div>
+
+            <div class="form-group">
+                <label for="Forecast">Forecast Hours:</label>
+                <input id="Forecast" type="number" step="1" min="0" placeholder="Number of hours">
+            </div>
+
+            <input type="submit" value="Get Weather">
+        </form>
+    </div>
+
     
+    <script type="module"> 
+
+        const form = document.getElementById("myform");
+        form.addEventListener( "submit" , async function( event ){
+            event.preventDefault();
+            let inputs = document.querySelectorAll('input[type="text"]');
+            let str = '';
+            inputs.forEach( input => {
+                str += input.value + ' '
+            });
+            console.log( str.trim() );
+            let time = document.getElementById('Forecast');
+            let retObj = await getCoordinates( str.trim() );
+            retObj[ "forecastHrs" ] = Number(time.value);
+            console.log( retObj );
+            document.cookie = "input=" + encodeURIComponent( JSON.stringify( retObj ) ) + "; path=/; expires=Fri, 31 Dec 9999 23:59:59 GMT";
+            window.location.href = 'index.html';
+
+
+        } );
+        // getCoordinates("Berlin, Germany");
+        // getCoordinates("Statue of Liberty");
+        // getCoordinates("asdfghjkl"); // <- This will trigger the "No location found" message
+    </script>
 </body>
-
-
-
 </html>
