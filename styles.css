@@ -1,0 +1,78 @@
+/* Modern and clean weather app styling */
+:root {
+    --primary-color: #007bff;
+    --secondary-color: #6c757d;
+    --background-color: #f8f9fa;
+    --card-background: #ffffff;
+    --text-color: #333333;
+    --border-radius: 10px;
+    --box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    line-height: 1.6;
+    padding: 20px;
+}
+
+#currentInfo, #forecasts {
+    background-color: var(--card-background);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    box-shadow: var(--box-shadow);
+    margin-bottom: 20px;
+}
+
+h4 {
+    color: var(--primary-color);
+    margin-bottom: 15px;
+    font-size: 1.5rem;
+}
+
+#currentInfo p {
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+}
+
+#currentInfo span {
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.forecast-item {
+    background-color: var(--card-background);
+    border-radius: var(--border-radius);
+    padding: 15px;
+    margin-bottom: 10px;
+    box-shadow: var(--box-shadow);
+}
+
+.forecast-item p {
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+}
+
+.forecast-item p:last-child {
+    margin-bottom: 0;
+}
+
+.forecast-item span {
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+hr {
+    border: none;
+    height: 1px;
+    background-color: var(--secondary-color);
+    opacity: 0.2;
+    margin: 10px 0;
+}

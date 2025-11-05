@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+
+<body>
+
+    <div id="currentInfo">
+        <h4> Current Weather : </h4>
+        <p>Time: <span id="currentTime"></span></p>
+        <p>Temperature: <span id="currentTemp"></span>°C</p>
+        <p>Wind Speed: <span id="currentWind"></span>Km/hr</p>
+        <p>Weather Code: <span id="currentCode"></span></p>
+    </div>
+
+    <div id="forecasts">
+        <h4>Forecasts:</h4>
+    </div>
+
+
+    <script type="module">
+    import { getWeather } from './weatherApi.js';
+
+    // Change coordinates if needed
+    // const latitude = 52.52;
+    // const longitude = 13.405;
+    // const forecastHours = 3;
+
+    function getCookie(name) {
+        const cookies = document.cookie.split('; ');
+        for (const cookie of cookies) {
+            const [key, val] = cookie.split('=');
+            if (key === name) return decodeURIComponent(val);
+        }
+        return null;
+    }
+
+    const inputStr = getCookie("input");
+    const inputObj = inputStr ? JSON.parse(inputStr) : null;
+    console.log(inputObj);
+
+    const flag = inputObj.found;
+    if( !flag ){
+        console.log( "Nigga the cookie isnt working!!!!!");
+        // return 0;
+    }
+    const latitude = inputObj.lattitude;
+    const longitude = inputObj.longitude;
+    const forecastHours = inputObj.forecastHrs;
+
+    getWeather(latitude, longitude, forecastHours).then(data => {
+        if (!data) return;
+
+        document.getElementById('currentTime').textContent = data.current.time;
+        document.getElementById('currentTemp').textContent = data.current.temperature;
+        document.getElementById('currentWind').textContent = data.current.windSpeed;
+        document.getElementById('currentCode').textContent = data.current.weatherCode;
+
+        const forecastContainer = document.getElementById('forecasts');
+        data.forecast.forEach( forecast => {
+            const div = document.createElement('div');
+            div.innerHTML = `
+                <div class="forecast-item">
+                    <p>Time: <span>${forecast.time}</span></p>
+                    <p>Temp: <span>${forecast.temperature}°C</span></p>
+                    <p>Humidity: <span>${forecast.humidity}%</span></p>
+                    <p>Wind: <span>${forecast.windSpeed} km/h</span></p>
+                </div>
+            `
+            forecastContainer.appendChild(div);
+
+        });
+
+        document.cookie.split(';').forEach(cookie => {
+            const eqPos = cookie.indexOf('=');
+            const name = eqPos > -1 ? cookie.substr(0, eqPos).trim() : cookie.trim();
+            document.cookie = name + "=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+        });
+
+        
+    });
+    </script>
+    
+</body>
+
+
+
+</html>
